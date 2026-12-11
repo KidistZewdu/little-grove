@@ -1,0 +1,5 @@
+dbs:
+  - path: /var/lib/little-grove/little-grove.sqlite
+    replica:
+      type: file
+      path: /mnt/little-grove-recovery/replica

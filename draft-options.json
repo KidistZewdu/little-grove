@@ -1,0 +1,8 @@
+{
+  "topics": {
+    "Community": ["Classroom update", "Family welcome", "Reading corner", "Garden update", "Volunteer thank-you"],
+    "Reminder": ["Spare clothes", "School closure", "Schedule change", "Library books", "Weather preparation"],
+    "Event": ["Family morning", "Family reading day", "Art day", "Sports day", "Open house", "Cultural celebration"]
+  },
+  "locations": ["Main hall", "School garden", "Playground", "School library", "Classroom", "Front entrance", "Online"]
+}
