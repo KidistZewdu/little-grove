@@ -3,6 +3,9 @@ import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
+import { today, transaction } from './workspace-sql.mjs';
+
+export { today, transaction } from './workspace-sql.mjs';
 
 export const defaultDataDir = resolve(process.env.LITTLE_GROVE_DATA_DIR || fileURLToPath(new URL('./data/', import.meta.url)));
 export const databaseFilename = 'little-grove.sqlite';
@@ -49,14 +52,6 @@ const demoClassrooms = [
   },
 ];
 
-const dayFormatter = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'Africa/Addis_Ababa', year: 'numeric', month: '2-digit', day: '2-digit',
-});
-
-export function today() {
-  return dayFormatter.format(new Date());
-}
-
 export function hashPassword(password, salt = randomBytes(16).toString('hex')) {
   return salt + ':' + scryptSync(password, salt, 64).toString('hex');
 }
@@ -65,18 +60,6 @@ export function verifyPassword(password, hash) {
   const [salt, expected] = hash.split(':');
   const actual = hashPassword(password, salt).split(':')[1];
   return timingSafeEqual(Buffer.from(expected, 'hex'), Buffer.from(actual, 'hex'));
-}
-
-export function transaction(db, run) {
-  db.exec('BEGIN IMMEDIATE');
-  try {
-    const result = run();
-    db.exec('COMMIT');
-    return result;
-  } catch (error) {
-    db.exec('ROLLBACK');
-    throw error;
-  }
 }
 
 function seedDemo(db, dataDir) {

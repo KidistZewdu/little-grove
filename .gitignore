@@ -3,3 +3,4 @@ dist/
 data/
 .npm-cache/
 .env*
+dist-demo/

@@ -543,6 +543,10 @@ textarea { min-height: 104px; line-height: 1.5; resize: vertical; }
 .demo-accounts p { margin: 4px 0 9px; font-size: 12px; }
 .role-picker, .demo-roles, .role-options { display: flex; flex-wrap: wrap; gap: 7px; }
 .role-picker button, .demo-roles button, .role-options button { min-height: 35px; }
+.demo-role-options { margin-top: 10px; }
+.demo-role-options .button { min-height: 44px; }
+.demo-accounts:has(.demo-role-options) p { margin: 10px 0 0; }
+.demo-notice { margin-bottom: 14px; color: var(--muted); font-size: 12px; font-weight: 650; }
 .login-footer { display: inline-flex; align-items: center; gap: 6px; color: #555978; font-size: 12px; }
 .login-shell > .state, .login-shell > .error { place-self: center; width: min(100%, 430px); grid-column: 1 / -1; }
 

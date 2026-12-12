@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { ArrowRight, CalendarCheck2, CalendarDays, CircleAlert, CircleCheck, GraduationCap, House, LayoutGrid, LoaderCircle, LockKeyhole, LogOut, Megaphone, Menu, Sprout, Users, UsersRound, X } from 'lucide-react';
 import { Art, Dashboard } from './dashboard';
 import { AnnouncementsPage, AttendancePage, ChildrenPage, ClassesPage, FamiliesPage, StudentsPage, type Mutate } from './management';
-import { ApiError, formatDate, initials, request, roleLabels, type Role, type User, type Workspace } from './model';
+import { ApiError, browserDemo, formatDate, initials, request, roleLabels, type Role, type User, type Workspace } from './model';
 import './styles.css';
 
 const routes = [
@@ -78,6 +78,44 @@ function Login({ signedIn, message }: { signedIn: (user: User) => void; message:
   </div>;
 }
 
+function DemoLogin({ signedIn }: { signedIn: (user: User) => void }) {
+  const [opening, setOpening] = useState<Role | null>(null);
+  const [error, setError] = useState('');
+
+  async function open(role: Role) {
+    setOpening(role);
+    setError('');
+    try {
+      signedIn((await request<{ user: User }>('demo-role', 'POST', { role })).user);
+    } catch (failure) {
+      setError((failure as Error).message);
+    } finally {
+      setOpening(null);
+    }
+  }
+
+  return <div className="login-shell">
+    <main className="login-card">
+      <Brand />
+      <div className="login-content">
+        <div className="login-intro">
+          <h1>Try Little Grove</h1>
+          <p>Choose a role to explore a kindergarten with fictional students, classes, and families.</p>
+        </div>
+        {error && <ErrorMessage text={error} />}
+        <div className="demo-accounts">
+          <h2>Choose a demo role</h2>
+          <div className="role-options demo-role-options">{roles.map(role => <button key={role} type="button" className="button primary" disabled={opening !== null} onClick={() => void open(role)}>
+            {opening === role ? 'Opening…' : roleLabels[role]}
+          </button>)}</div>
+          <p>Practice changes stay in this browser tab. Use fictional information.</p>
+        </div>
+      </div>
+    </main>
+    <div className="login-visual" aria-hidden="true"><Art /></div>
+  </div>;
+}
+
 function Shell({ user, today, signOut, leaving, signOutDisabled, children }: { user: User; today?: string; signOut: () => void; leaving: boolean; signOutDisabled: boolean; children: (page: typeof routes[number]['id']) => ReactNode }) {
   const [hash, setHash] = useState(window.location.hash.slice(1));
   const [menuOpen, setMenuOpen] = useState(false);
@@ -105,6 +143,8 @@ function Shell({ user, today, signOut, leaving, signOutDisabled, children }: { u
     if (hash === 'attendance/history' && today) document.getElementById('history')?.scrollIntoView();
   }, [hash, today]);
 
+  const signOutLabel = leaving ? 'Signing out…' : browserDemo ? 'Switch role' : 'Sign out';
+
   function closeMenu() {
     setMenuOpen(false);
     menu.current?.focus();
@@ -117,7 +157,7 @@ function Shell({ user, today, signOut, leaving, signOutDisabled, children }: { u
         <div className="header-tools">
           {today && <div className="date-chip"><CalendarDays size={16} aria-hidden="true" /><time dateTime={today}>{formatDate(today, { weekday: 'short', day: 'numeric', month: 'short' })}</time></div>}
           <div className="profile"><span className="avatar" aria-hidden="true">{initials(user.name)}</span><div><strong>{user.name}</strong><span>{roleLabels[user.role]}</span></div></div>
-          <button className="button signout" type="button" onClick={signOut} disabled={signOutDisabled} aria-label={leaving ? 'Signing out…' : 'Sign out'}><LogOut size={17} aria-hidden="true" /><span>{leaving ? 'Signing out…' : 'Sign out'}</span></button>
+          <button className="button signout" type="button" onClick={signOut} disabled={signOutDisabled} aria-label={signOutLabel}><LogOut size={17} aria-hidden="true" /><span>{signOutLabel}</span></button>
           <button ref={menu} className="button menu-toggle" type="button" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-controls="navigation" aria-expanded={menuOpen} onClick={() => menuOpen ? closeMenu() : setMenuOpen(true)}>{menuOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}</button>
         </div>
       </div>
@@ -127,7 +167,10 @@ function Shell({ user, today, signOut, leaving, signOutDisabled, children }: { u
         </nav>
       </div>
     </header>
-    <main className="page" id="main-content">{children(current.id)}</main>
+    <main className="page" id="main-content">
+      {browserDemo && <p className="demo-notice">Fictional demo · Practice changes stay in this tab.</p>}
+      {children(current.id)}
+    </main>
   </div>;
 }
 
@@ -226,7 +269,7 @@ function App() {
 
   if (sessionLoading) return <main className="login-shell"><Loading label="Opening Little Grove…" /></main>;
   if (sessionError) return <main className="login-shell"><ErrorMessage text={sessionError} retry={loadSession} /></main>;
-  if (!user) return <Login signedIn={setUser} message={loginMessage} />;
+  if (!user) return browserDemo ? <DemoLogin signedIn={setUser} /> : <Login signedIn={setUser} message={loginMessage} />;
 
   return <Shell user={user} today={data?.today} leaving={leaving} signOutDisabled={leaving || busy || refreshing} signOut={signOut}>{page => {
     const view = data && (

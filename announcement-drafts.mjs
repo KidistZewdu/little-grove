@@ -29,7 +29,7 @@ export function draftDetails(input) {
   return { category, topic, ...(date && { date }), ...(time && { time }), ...(location && { location }) };
 }
 
-function sampleTemplate({ category, topic, date, time, location }) {
+export function sampleTemplate({ category, topic, date, time, location }) {
   const schedule = [
     date && 'Date: ' + dateFormat.format(new Date(date + 'T00:00:00Z')),
     time && 'Time: ' + time,

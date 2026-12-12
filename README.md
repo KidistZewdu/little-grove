@@ -4,6 +4,12 @@ Little Grove is a kindergarten management demo for administrators, teachers, and
 
 The React and TypeScript frontend builds with Vite. Express serves the site and its API, and SQLite stores records on the machine running the server.
 
+## Try the live demo
+
+Open [Little Grove’s browser demo](https://kidistzewdu.github.io/little-grove/) and select Administrator, Teacher, or Parent. It starts with fictional records and requires no account or password. Try changing attendance, linking a family, or saving and publishing an announcement. Use **Switch role** to see the result from another role in the same tab. Changes stay in that tab, survive a refresh, and are separate from other visitors. Please use fictional information.
+
+The browser demo runs SQLite in your browser and offers local announcement templates. The local setup below runs the Express server and supports separate accounts with passwords and optional AI drafting.
+
 ## Start on Windows
 
 Clone the repository or download its source. Install Node.js 24 or newer, then open PowerShell in the project folder.
@@ -66,7 +72,7 @@ Open [the recovery preview](http://127.0.0.1:4187). Sign in with an existing acc
 
 ## Development and checks
 
-Run `npm.cmd run api` and `npm.cmd run dev` in separate PowerShell windows, then open [the Vite development app](http://127.0.0.1:5173). `npm.cmd test` runs integration checks against a temporary SQLite database. `npm.cmd run build` checks TypeScript and builds the production frontend.
+Run `npm.cmd run api` and `npm.cmd run dev` in separate PowerShell windows, then open [the Vite development app](http://127.0.0.1:5173). `npm.cmd test` runs integration checks against a temporary SQLite database. `npm.cmd run build` checks TypeScript and builds the production frontend. `npm.cmd run build:demo` builds the browser demo into `dist-demo/` for GitHub Pages.
 
 ## Hosting and recovery architecture
 

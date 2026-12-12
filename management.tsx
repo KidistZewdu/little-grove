@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { CalendarCheck2, ChevronDown, FileText, GraduationCap, Megaphone, Plus, Save, Search, Send, Sparkles } from 'lucide-react';
 import { AnnouncementItem, ClassCard, Empty } from './dashboard';
-import draftOptions from './draft-options.json';
-import { categories, formatDate, initials, request, statuses, statusLabels, type AnnouncementAudience, type Category, type Classroom, type Family, type Student, type Status, type User, type Workspace } from './model';
+import draftOptions from './draft-options.json' with { type: 'json' };
+import { browserDemo, categories, formatDate, initials, request, statuses, statusLabels, type AnnouncementAudience, type Category, type Classroom, type Family, type Student, type Status, type User, type Workspace } from './model';
 
 export type Mutate = (path: string, method: 'POST' | 'PATCH', body: unknown, message: string) => Promise<boolean>;
 
@@ -124,7 +124,7 @@ export function FamiliesPage({ data, mutate, busy }: { data: Workspace; mutate: 
       name: String(form.get('name')).trim(),
       email: String(form.get('email')).trim(),
       studentIds: form.getAll('studentId').map(Number),
-      ...(!existing && { password: String(form.get('password')) }),
+      ...(!existing && !browserDemo && { password: String(form.get('password')) }),
     };
     const saved = await mutate(existing ? 'families/' + existing.id : 'families', existing ? 'PATCH' : 'POST',
       values, existing ? 'Family account updated.' : 'Family account created.');
@@ -132,13 +132,13 @@ export function FamiliesPage({ data, mutate, busy }: { data: Workspace; mutate: 
   }
 
   return <>
-    <PageHeading title="Families" description="Create parent sign-ins and choose which children each family can see.">
+    <PageHeading title="Families" description={browserDemo ? 'Practice adding families and linking children. Use a fictional email address.' : 'Create parent sign-ins and choose which children each family can see.'}>
       <button type="button" className="button primary" disabled={busy} onClick={() => setEditor('new')}><Plus size={18} aria-hidden="true" /> Add family</button>
     </PageHeading>
     {editor && <FormPanel key={existing?.id ?? 'new'} title={existing ? 'Edit family' : 'Add family'} onSubmit={save}>
       <Field label="Parent or guardian name"><input name="name" autoFocus required maxLength={100} defaultValue={existing?.name ?? ''} /></Field>
       <Field label="Email address"><input name="email" type="email" required maxLength={254} defaultValue={existing?.email ?? ''} /></Field>
-      {!existing && <Field label="Initial password"><input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={128} required /><small className="muted">Use at least 12 characters.</small></Field>}
+      {!existing && !browserDemo && <Field label="Initial password"><input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={128} required /><small className="muted">Use at least 12 characters.</small></Field>}
       <fieldset className="full-width family-students" disabled={busy}>
         <legend>Linked children</legend>
         {data.students.length ? data.students.map(student => <label key={student.id}>
@@ -374,7 +374,7 @@ function AnnouncementComposer({ draft, classes, canPublishSchoolwide, mutate, bu
     }}>{categories.map(item => <option key={item}>{item}</option>)}</select></Field>
     <fieldset className="draft-assistant full-width" disabled={locked || requesting}>
       <legend>Drafting assistant</legend>
-      <p className="muted">Only the announcement type, topic, date, time and location go to the AI service.</p>
+      <p className="muted">{browserDemo ? 'Create a sample template from the selected details.' : 'Only the announcement type, topic, date, time and location go to the AI service.'}</p>
       <div className="draft-fields">
         <Field label="Topic"><select value={topic} onChange={event => { setTopic(event.target.value); clearSuggestion(); }}>
           <option value="">Choose a topic</option>
@@ -388,7 +388,7 @@ function AnnouncementComposer({ draft, classes, canPublishSchoolwide, mutate, bu
         <Field label="Time (optional)"><input type="time" value={time} onChange={event => { setTime(event.target.value); clearSuggestion(); }} /></Field>
       </div>
       <div className="row-actions">
-        <button type="button" className="button secondary" onClick={() => void getDraft()}><Sparkles size={17} aria-hidden="true" />Draft with AI</button>
+        <button type="button" className="button secondary" onClick={() => void getDraft()}><Sparkles size={17} aria-hidden="true" />{browserDemo ? 'Preview sample template' : 'Draft with AI'}</button>
         {requesting && <span role="status" className="muted">Requesting a draft…</span>}
       </div>
       {draftError && <div className="error" role="alert">{draftError} You can still write and publish manually.</div>}
@@ -396,7 +396,7 @@ function AnnouncementComposer({ draft, classes, canPublishSchoolwide, mutate, bu
       {suggestion && <div className="draft-preview">
         <div role="status">
           <strong>{suggestion.source === 'template' ? 'Sample template' : 'AI draft ready'}</strong>
-          {suggestion.source === 'template' && <p className="muted">AI drafting is unavailable. You can use this template or keep writing manually.</p>}
+          {suggestion.source === 'template' && <p className="muted">{browserDemo ? 'Customize this template before publishing.' : 'AI drafting is unavailable. You can use this template or keep writing manually.'}</p>}
         </div>
         <strong>{suggestion.title}</strong>
         <p className="draft-preview-body">{suggestion.body}</p>

@@ -1,3 +1,5 @@
+export const browserDemo = import.meta.env.MODE === 'browser-demo';
+
 export type Role = 'admin' | 'teacher' | 'parent';
 export type Status = 'present' | 'late' | 'absent';
 export type Category = 'Community' | 'Reminder' | 'Event';
@@ -46,16 +48,9 @@ export class ApiError extends Error {
 }
 
 export async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
-  let response: Response;
-  try {
-    response = await fetch('/api/' + path, {
-      method,
-      credentials: 'same-origin',
-      ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
-    });
-  } catch {
-    throw new Error('Could not reach Little Grove. Check that the local server is running and try again.');
-  }
+  const response = import.meta.env.MODE === 'browser-demo'
+    ? await (await import('./demo-browser.mjs')).browserRequest(path, method, body)
+    : await serverRequest(path, method, body);
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => null);
   if (!response.ok) {
@@ -63,4 +58,16 @@ export async function request<T>(path: string, method = 'GET', body?: unknown): 
   }
   if (!data) throw new Error('Little Grove received an unexpected response. Please try again.');
   return data as T;
+}
+
+async function serverRequest(path: string, method: string, body?: unknown) {
+  try {
+    return await fetch('/api/' + path, {
+      method,
+      credentials: 'same-origin',
+      ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+    });
+  } catch {
+    throw new Error('Could not reach Little Grove. Check that the local server is running and try again.');
+  }
 }
