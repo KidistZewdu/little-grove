@@ -15,5 +15,5 @@ function demoFixture(): Plugin {
 }
 
 export default defineConfig(({ mode }) => mode === 'browser-demo'
-  ? { base: './', plugins: [demoFixture()], build: { outDir: 'dist-demo' } }
+  ? { base: './', plugins: [demoFixture()], build: { outDir: 'dist-demo', license: { fileName: 'third-party-notices.txt' } } }
   : { server: { proxy: { '/api': 'http://127.0.0.1:4173' } } });
