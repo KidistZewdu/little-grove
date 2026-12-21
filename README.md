@@ -1,5 +1,9 @@
 # Little Grove
 
+[**Launch Little Grove**](https://kidistzewdu.github.io/little-grove/) · [Watch the demo (MP4)](https://raw.githubusercontent.com/KidistZewdu/project-demos/main/videos/little-grove.mp4) · [Try each role](#try-each-role) · [Run on Windows](#start-on-windows)
+
+[![Illustration of the Little Grove kindergarten with its school clock, trees and front door](docs/preview.png)](https://kidistzewdu.github.io/little-grove/)
+
 Little Grove is a kindergarten management demo for administrators, teachers, and families. Use the top navigation to switch between the school overview and the sections available to your role. The overview brings together attendance, announcements, and a quick look at the school day. On smaller screens, open the navigation with the menu button.
 
 The React and TypeScript frontend builds with Vite. Express serves the site and its API, and SQLite stores records on the machine running the server.
